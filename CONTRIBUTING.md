@@ -26,3 +26,7 @@ Thank you for considering a contribution.
 
 ## Review expectations
 Be respectful, specific, and open to feedback. Maintainers may request changes or close contributions that are out of scope, unsafe, or insufficiently tested.
+
+## Licensing contributions
+
+By submitting a contribution that you have the right to license, you agree that the contribution will be distributed under this repository's MIT License. You retain copyright in your contribution; the project receives the permissions granted by that license. Do not submit code, documentation, media, or other material unless you have the rights needed to contribute it. Third-party material must retain its applicable license and attribution notices.
