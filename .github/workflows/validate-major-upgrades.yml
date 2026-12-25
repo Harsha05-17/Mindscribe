@@ -22,7 +22,7 @@ jobs:
           node-version: 20.19.1
           cache: npm
       - name: Regenerate lockfile
-        run: npm install --package-lock-only --ignore-scripts
+        run: npm install --ignore-scripts
       - name: Install locked dependencies
         run: npm ci
       - name: Run regression tests
