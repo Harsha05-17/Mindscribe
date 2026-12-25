@@ -23,7 +23,28 @@ import {
 } from "lucide-react";
 
 const EnhancedDashboard = () => {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const stored = localStorage.getItem("mindscribe_notes_v1");
+      if (!stored) return [];
+      const parsed = JSON.parse(stored) as Array<{ id: string; content: string; createdAt: string }>;
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((note) => typeof note.id === "string" && typeof note.content === "string")
+        .map((note) => ({ ...note, createdAt: new Date(note.createdAt) }))
+        .filter((note) => !Number.isNaN(note.createdAt.getTime()));
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("mindscribe_notes_v1", JSON.stringify(notes));
+    } catch {
+      // Storage may be unavailable or full; the current session remains usable.
+    }
+  }, [notes]);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [showInsights, setShowInsights] = useState(false);
   const [activeTab, setActiveTab] = useState("write");
