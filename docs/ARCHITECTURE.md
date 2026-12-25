@@ -32,7 +32,8 @@ mindscribe_notes_v1
 
 The persistence boundary is:
 
-- `EnhancedDashboard.tsx` owns browser `localStorage` reads and writes.
+- `EnhancedDashboard.tsx` requests note reads and writes through `browserNoteStorage.js`.
+- `browserNoteStorage.js` accepts a storage accessor, catches unavailable-storage and quota failures, and keeps browser API access outside the pure parsing helpers.
 - `noteStorage.js` provides pure parsing and serialization helpers; it does not access browser APIs.
 - `parseStoredNotes` rejects malformed JSON, non-array values, malformed records, and invalid dates.
 - `SavedNotes.tsx` provides edit and delete interactions; the dashboard updates the note collection and persists the result.
@@ -61,7 +62,7 @@ Before adding a networked integration, document its purpose, data sent, destinat
 
 ## Verification
 
-The Node built-in test suite currently validates two pure utility modules.
+The Node built-in test suite currently validates three utility modules.
 
 **Note-storage tests** cover:
 
@@ -70,6 +71,13 @@ The Node built-in test suite currently validates two pure utility modules.
 - malformed note records and invalid timestamps;
 - valid note serialization and parsing;
 - Unicode and multiline message preservation.
+
+**Browser-storage tests** cover:
+
+- successful note reads and parsing through a storage adapter;
+- blocked storage access and read failures;
+- successful serialization and writes;
+- blocked storage access and write/quota failures.
 
 **Image-validation tests** cover:
 
