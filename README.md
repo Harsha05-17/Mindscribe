@@ -125,6 +125,10 @@ tests/
 4. **Honesty:** distinguish implemented functionality from research ideas and simulations.
 5. **Safety:** never claim medical, diagnostic, or emergency-response capability without appropriate validation.
 
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the current component responsibilities, data flows, local-storage boundary, and known limitations.
+
 ## Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Bug reports should include reproducible steps and must not contain private or biometric data. See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
