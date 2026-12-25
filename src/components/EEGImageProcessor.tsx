@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { AlertCircle, ImagePlus, Trash2 } from "lucide-react";
+import { validateImageFile } from "../lib/imageValidation";
 
 interface EEGImageProcessorProps {
   onProcessed: (text: string) => void;
@@ -24,14 +25,13 @@ const EEGImageProcessor: React.FC<EEGImageProcessorProps> = ({ onProcessed }) =>
     const file = event.target.files?.[0];
     setError("");
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Choose a supported image file.");
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      setError(validation.error);
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Image must be 5 MB or smaller.");
-      return;
-    }
+
     setPreview((current) => {
       if (current) URL.revokeObjectURL(current);
       return URL.createObjectURL(file);
