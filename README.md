@@ -8,7 +8,7 @@ Mindscribe explores practical communication support for people who may find conv
 
 ## Project health
 
-[![Build](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml)
+[![Build and tests](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CodeQL](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml)
 [![Dependabot](https://img.shields.io/badge/dependencies-Dependabot%20enabled-blue)](https://github.com/Harsha05-17/Mindscribe/network/updates)
@@ -67,18 +67,21 @@ npm run dev
 
 Vite prints the local development URL in the terminal.
 
-### Build and lint
+### Test, lint, and build
 
 ```bash
-npm run build
+npm test
 npm run lint
+npm run build
 ```
+
+The regression suite uses Node's built-in test runner and does not add a test-framework dependency. It currently covers note-storage parsing and serialization, including missing/corrupt storage, malformed records, invalid timestamps, round-tripping, Unicode, and multiline content.
 
 ## Continuous integration and security
 
-- **CI:** GitHub Actions installs the locked dependencies with `npm ci`, then runs the TypeScript check and production build on pushes and pull requests targeting `main`.
+- **CI:** GitHub Actions installs the locked dependencies with `npm ci`, runs `npm test`, then runs the TypeScript check and production build on pushes and pull requests targeting `main`.
 - **CodeQL:** GitHub CodeQL analysis is configured for JavaScript/TypeScript on pushes, pull requests, and a weekly schedule. Findings should be reviewed and triaged; the presence of the workflow is not a claim that the project is vulnerability-free.
-- **Dependabot:** Weekly update checks are configured for npm dependencies and GitHub Actions.
+- **Dependabot:** Weekly update checks are configured for npm dependencies and GitHub Actions. Review update PRs for compatibility before merging.
 
 ## Project structure
 
@@ -90,9 +93,13 @@ src/
     EnhancedDashboard.tsx   # Main application workspace
     SavedNotes.tsx          # Saved message management
     ui/                     # Shared UI components
-  lib/                      # Shared utilities and integrations
+  lib/
+    noteStorage.js          # Defensive note parsing and serialization
+    noteStorage.d.ts        # Type declarations
   App.tsx                   # Application routes
   main.tsx                  # React entry point
+tests/
+  noteStorage.test.mjs      # Storage regression tests
 ```
 
 ## Roadmap
@@ -102,7 +109,7 @@ src/
 - [x] Make image-preview limitations explicit and remove simulated EEG predictions.
 - [x] Persist notes locally in the current browser.
 - [x] Add edit, individual delete, and clear-all controls for saved notes.
-- [x] Add automated TypeScript validation and production-build CI.
+- [x] Add automated note-storage regression tests and CI.
 - [x] Configure scheduled CodeQL analysis and dependency update checks.
 - [ ] Add automated component and accessibility tests.
 - [ ] Add user-configurable phrase categories and language support.
