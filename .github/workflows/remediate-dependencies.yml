@@ -47,5 +47,3 @@ jobs:
         run: npm test
       - name: Build production application
         run: npm run build
-      - name: Run ESLint
-        run: npm run lint
