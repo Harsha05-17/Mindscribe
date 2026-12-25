@@ -11,7 +11,7 @@ Mindscribe is a React 18 + TypeScript single-page application built with Vite. T
 | Communicate | Select quick phrases, edit a draft, speak it, and request that it be saved | Draft remains in component state until the user speaks or saves |
 | Saved notes | View, edit, delete, and clear saved messages | Notes are persisted in this browser's `localStorage` |
 | Image preview | Validate and preview a selected image | Temporary browser object URL; no image upload or inference |
-| Settings | Display the current settings interface | Review the component before assuming settings are persisted or enforce application-wide behaviour |
+| Speech preferences | Adjust speech rate and pitch for browser speech output | Preferences are normalized and persisted in this browser's `localStorage` under a dedicated key |
 
 ## Communication flow
 
@@ -20,7 +20,7 @@ Mindscribe is a React 18 + TypeScript single-page application built with Vite. T
 3. The user explicitly chooses **Speak message** to invoke the browser's `SpeechSynthesis` API. The application does not send the message to an emergency contact or a server from this component.
 4. The user explicitly chooses **Save to notes** to pass the message to the dashboard's save handler.
 
-The user remains responsible for reviewing the composed message before speech output. Speech availability and voice processing vary by browser and operating system.
+The user remains responsible for reviewing the composed message before speech output. Speech availability and voice processing vary by browser and operating system. The `SpeechPreferences` state is passed into the communication component; the selected rate and pitch are applied to each `SpeechSynthesisUtterance`.
 
 ## Local note persistence
 
@@ -54,6 +54,13 @@ The validation helper improves consistency and testability, but browser-supplied
 
 It does not decode EEG data, classify emotions, infer thoughts, upload images, or perform medical analysis. The legacy component filename is not evidence of EEG-processing functionality.
 
+## Speech preference persistence
+
+- `SettingsPanel.tsx` exposes only implemented browser speech controls: rate and pitch.
+- `speechPreferences.js` normalizes values to the supported application range and falls back to defaults for malformed data.
+- `EnhancedDashboard.tsx` loads and persists preferences through a guarded storage accessor.
+- Speech preferences use a separate `localStorage` key from saved messages. They are local to the browser profile and are not encrypted or synchronised.
+
 ## External services and dependencies
 
 The communication, note, and image-preview flows described above do not require a hosted AI inference service or remote database. Browser speech synthesis may rely on browser/operating-system voice services. The dependency manifest contains packages retained from earlier iterations; a dependency being installed does not establish that the application currently uses its associated service or capability.
@@ -78,6 +85,13 @@ The Node built-in test suite currently validates three utility modules.
 - blocked storage access and read failures;
 - successful serialization and writes;
 - blocked storage access and write/quota failures.
+
+**Speech-preference tests** cover:
+
+- default values for missing, invalid, or non-numeric settings;
+- clamping rate and pitch to the configured bounds;
+- valid preference reads and writes;
+- malformed JSON and unavailable storage.
 
 **Image-validation tests** cover:
 
