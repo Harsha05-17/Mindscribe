@@ -123,4 +123,4 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Bu
 
 ## License
 
-No open-source license has been added. Standard copyright applies, and reuse is not automatically permitted. A license should only be added after the project rights holders confirm permission to release the work under that license.
+This project is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Mindscribe contributors. The MIT License applies to this repository's project code and documentation unless a file or component states otherwise. Third-party dependencies and assets remain subject to their respective licenses and notices; see their upstream projects for terms.
