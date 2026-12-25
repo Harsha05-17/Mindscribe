@@ -1,39 +1,23 @@
-import path from "path";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import { tempo } from "tempo-devtools/dist/vite";
 
-const conditionalPlugins: [string, Record<string, any>][] = [];
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
-// @ts-ignore
-if (process.env.TEMPO === "true") {
-  conditionalPlugins.push(["tempo-devtools/swc", {}]);
-}
-
-// https://vitejs.dev/config/
 export default defineConfig({
   base: "/",
   optimizeDeps: {
     entries: ["src/main.tsx", "src/tempobook/**/*"],
   },
-  plugins: [
-    react({
-      plugins: conditionalPlugins,
-    }),
-    tempo(),
-  ],
+  plugins: [react()],
   resolve: {
-    preserveSymlinks: true,
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(projectRoot, "src"),
     },
   },
   server: {
-    // @ts-ignore
-    allowedHosts: true,
-    host: "0.0.0.0",
-    hmr: {
-      clientPort: 443,
-    },
+    // Keep the development server local by default; do not expose it to the LAN.
+    host: "127.0.0.1",
   },
 });
