@@ -8,29 +8,21 @@ import SavedNotes from "./SavedNotes";
 import SettingsPanel from "./SettingsPanel";
 import EEGImageProcessor from "./EEGImageProcessor";
 import { Note } from "./Dashboard";
-import { parseStoredNotes, serializeNotes } from "../lib/noteStorage";
+import { readNotesFromStorage, writeNotesToStorage } from "../lib/browserNoteStorage";
 import { MessageCircle, Image as ImageIcon, BookText, Settings } from "lucide-react";
 
 const STORAGE_KEY = "mindscribe_notes_v1";
 
-const loadNotes = (): Note[] => {
-  try {
-    return parseStoredNotes(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    // Storage may be unavailable in restricted browser contexts.
-    return [];
-  }
-};
+const loadNotes = (): Note[] =>
+  readNotesFromStorage(() => window.localStorage, STORAGE_KEY);
 
 const EnhancedDashboard = () => {
   const [notes, setNotes] = useState<Note[]>(loadNotes);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, serializeNotes(notes));
-    } catch {
-      // The application remains usable for the current session if storage is unavailable.
-    }
+    // The helper catches unavailable storage and quota errors; the current
+    // session remains usable even when persistence is unavailable.
+    writeNotesToStorage(() => window.localStorage, STORAGE_KEY, notes);
   }, [notes]);
 
   const handleSaveNote = (content: string) => {
