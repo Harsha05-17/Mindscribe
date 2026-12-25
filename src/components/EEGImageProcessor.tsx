@@ -4,15 +4,11 @@ import { Button } from "./ui/button";
 import { AlertCircle, ImagePlus, Trash2 } from "lucide-react";
 import { validateImageFile } from "../lib/imageValidation";
 
-interface EEGImageProcessorProps {
-  onProcessed: (text: string) => void;
-}
-
 /**
  * Local image preview only. This component intentionally does not infer
  * thoughts, emotions, diagnoses, or neural activity from an image.
  */
-const EEGImageProcessor: React.FC<EEGImageProcessorProps> = ({ onProcessed }) => {
+const EEGImageProcessor: React.FC = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");

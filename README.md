@@ -18,6 +18,7 @@ Mindscribe explores practical communication support for people who may find conv
 - **Quick phrase board:** Select phrases grouped around everyday needs, comfort, relationships, and urgent communication.
 - **Message composition:** Combine selected phrases and edit the resulting message.
 - **Speech output:** Read the composed message using the browser's built-in `SpeechSynthesis` API. Voice availability depends on the browser and operating system.
+- **Speech preferences:** Adjust speech rate and pitch; validated preferences persist in local browser storage and are applied to each utterance.
 - **Saved notes:** Save messages in browser `localStorage` on the current device, edit them, delete individual notes, and clear all saved notes.
 - **Local image preview:** Preview a user-selected image in the browser. The component does not upload or interpret the image.
 - **Responsive interface:** Built with React, TypeScript, Tailwind CSS, and accessible native controls.
@@ -26,7 +27,7 @@ Mindscribe explores practical communication support for people who may find conv
 
 - The communication board and speech output run in the browser.
 - The phrase-board component does not send messages to a server or emergency contact.
-- Browser speech synthesis may use operating-system or browser-provided voices; behaviour varies by platform.
+- Browser speech synthesis may use operating-system or browser-provided voices; behaviour varies by platform. Speech rate and pitch preferences are stored in localStorage alongside a separate preference key; they are not synced.
 - The image preview uses a temporary browser object URL and does not upload the selected file.
 - Saved notes are stored in this browser's `localStorage` on the current device. They are not encrypted or synchronised; anyone with access to the browser profile may be able to read them. Avoid sensitive, medical, or emergency-critical information. Clear browser site data to remove locally stored notes.
 - Never commit real personal, biometric, EEG, or medical data.
@@ -77,10 +78,11 @@ npm run build
 
 The regression suite uses Node's built-in test runner and does not add a test-framework dependency. It covers:
 - note-storage parsing and serialization, including missing/corrupt storage, malformed records, invalid timestamps, round-tripping, Unicode, and multiline content;
+- speech-preference normalization, bounds checking, persistence, corrupt JSON, and unavailable-storage failure modes;
 - guarded browser-storage reads and writes, including unavailable storage access, read failures, write failures, and quota errors;
 - image-file validation for MIME metadata, missing/malformed metadata, the 5 MB boundary, and invalid file sizes.
 
-These are utility-level tests. They do not yet exercise React component interactions, browser speech synthesis, file-picker behaviour, or assistive-technology compatibility.
+These are utility-level tests. They do not yet exercise React component interactions, actual browser speech synthesis, file-picker behaviour, or assistive-technology compatibility.
 
 ## Continuous integration and security
 

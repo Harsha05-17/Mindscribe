@@ -7,8 +7,10 @@ import LiveThoughtStream from "./LiveThoughtStream";
 import SavedNotes from "./SavedNotes";
 import SettingsPanel from "./SettingsPanel";
 import EEGImageProcessor from "./EEGImageProcessor";
-import { Note } from "./Dashboard";
+import type { Note } from "./Dashboard";
 import { readNotesFromStorage, writeNotesToStorage } from "../lib/browserNoteStorage";
+import { readSpeechPreferences, writeSpeechPreferences } from "../lib/speechPreferences";
+import type { SpeechPreferences } from "../lib/speechPreferences";
 import { MessageCircle, Image as ImageIcon, BookText, Settings } from "lucide-react";
 
 const STORAGE_KEY = "mindscribe_notes_v1";
@@ -16,14 +18,20 @@ const STORAGE_KEY = "mindscribe_notes_v1";
 const loadNotes = (): Note[] =>
   readNotesFromStorage(() => window.localStorage, STORAGE_KEY);
 
+const loadSpeechPreferences = (): SpeechPreferences =>
+  readSpeechPreferences(() => window.localStorage);
+
 const EnhancedDashboard = () => {
   const [notes, setNotes] = useState<Note[]>(loadNotes);
+  const [speechPreferences, setSpeechPreferences] = useState<SpeechPreferences>(loadSpeechPreferences);
 
   useEffect(() => {
-    // The helper catches unavailable storage and quota errors; the current
-    // session remains usable even when persistence is unavailable.
     writeNotesToStorage(() => window.localStorage, STORAGE_KEY, notes);
   }, [notes]);
+
+  useEffect(() => {
+    writeSpeechPreferences(() => window.localStorage, speechPreferences);
+  }, [speechPreferences]);
 
   const handleSaveNote = (content: string) => {
     const trimmed = content.trim();
@@ -56,61 +64,31 @@ const EnhancedDashboard = () => {
       <div className="max-w-6xl mx-auto">
         <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
-            <motion.h1
-              className="text-4xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-500"
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
+            <motion.h1 className="text-4xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-500" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               Mindscribe
             </motion.h1>
-            <motion.p
-              className="text-slate-400 mt-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
+            <motion.p className="text-slate-400 mt-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.2 }}>
               Accessible Communication Prototype
             </motion.p>
           </div>
-          <p className="text-xs text-slate-400 max-w-md">
-            Notes are stored in this browser only. They are not encrypted or synced.
-          </p>
+          <p className="text-xs text-slate-400 max-w-md">Notes and speech preferences are stored in this browser only. They are not encrypted or synced.</p>
         </header>
 
         <Tabs defaultValue="write" className="w-full">
           <TabsList className="grid grid-cols-4 max-w-3xl mx-auto mb-8 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg overflow-hidden">
-            <TabsTrigger value="write" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300">
-              <MessageCircle className="w-5 h-5 mr-2" />
-              <span>Communicate</span>
-            </TabsTrigger>
-            <TabsTrigger value="image" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300">
-              <ImageIcon className="w-5 h-5 mr-2" />
-              <span>Image Preview</span>
-            </TabsTrigger>
-            <TabsTrigger value="saved" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300">
-              <BookText className="w-5 h-5 mr-2" />
-              <span>Saved Notes</span>
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300">
-              <Settings className="w-5 h-5 mr-2" />
-              <span>Settings</span>
-            </TabsTrigger>
+            <TabsTrigger value="write" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300"><MessageCircle className="w-5 h-5 mr-2" /><span>Communicate</span></TabsTrigger>
+            <TabsTrigger value="image" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300"><ImageIcon className="w-5 h-5 mr-2" /><span>Image Preview</span></TabsTrigger>
+            <TabsTrigger value="saved" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300"><BookText className="w-5 h-5 mr-2" /><span>Saved Notes</span></TabsTrigger>
+            <TabsTrigger value="settings" className="py-3 data-[state=active]:bg-purple-900/50 data-[state=active]:text-purple-300"><Settings className="w-5 h-5 mr-2" /><span>Speech Settings</span></TabsTrigger>
           </TabsList>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <TabsContent value="write" className="mt-0">
-              <LiveThoughtStream onSave={handleSaveNote} />
+              <LiveThoughtStream onSave={handleSaveNote} speechPreferences={speechPreferences} />
             </TabsContent>
-
             <TabsContent value="image" className="mt-0">
-              <EEGImageProcessor onProcessed={handleSaveNote} />
+              <EEGImageProcessor />
             </TabsContent>
-
             <TabsContent value="saved" className="mt-0">
               <Card className="bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-xl overflow-hidden">
                 <CardContent className="p-6">
@@ -119,30 +97,18 @@ const EnhancedDashboard = () => {
                       <h2 className="text-lg font-semibold">Saved messages</h2>
                       <p className="text-xs text-slate-400">Stored locally in this browser profile.</p>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={notes.length === 0}
-                      onClick={handleClearNotes}
-                      className="border-red-500/40 text-red-300 hover:bg-red-950/40"
-                    >
+                    <Button type="button" variant="outline" size="sm" disabled={notes.length === 0} onClick={handleClearNotes} className="border-red-500/40 text-red-300 hover:bg-red-950/40">
                       Clear all notes
                     </Button>
                   </div>
-                  <SavedNotes
-                    notes={notes}
-                    onDelete={handleDeleteNote}
-                    onUpdate={handleUpdateNote}
-                  />
+                  <SavedNotes notes={notes} onDelete={handleDeleteNote} onUpdate={handleUpdateNote} />
                 </CardContent>
               </Card>
             </TabsContent>
-
             <TabsContent value="settings" className="mt-0">
               <Card className="bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-xl overflow-hidden">
                 <CardContent className="p-6">
-                  <SettingsPanel />
+                  <SettingsPanel preferences={speechPreferences} onChange={setSpeechPreferences} />
                 </CardContent>
               </Card>
             </TabsContent>
