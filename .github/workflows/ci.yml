@@ -27,5 +27,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Run regression tests
+        run: npm test
+
       - name: Type-check and build
         run: npm run build
