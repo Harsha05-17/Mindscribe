@@ -75,7 +75,11 @@ npm run lint
 npm run build
 ```
 
-The regression suite uses Node's built-in test runner and does not add a test-framework dependency. It currently covers note-storage parsing and serialization, including missing/corrupt storage, malformed records, invalid timestamps, round-tripping, Unicode, and multiline content.
+The regression suite uses Node's built-in test runner and does not add a test-framework dependency. It covers:
+- note-storage parsing and serialization, including missing/corrupt storage, malformed records, invalid timestamps, round-tripping, Unicode, and multiline content;
+- image-file validation for MIME metadata, missing/malformed metadata, the 5 MB boundary, and invalid file sizes.
+
+These are utility-level tests. They do not yet exercise React component interactions, browser speech synthesis, file-picker behaviour, or assistive-technology compatibility.
 
 ## Continuous integration and security
 
@@ -96,10 +100,13 @@ src/
   lib/
     noteStorage.js          # Defensive note parsing and serialization
     noteStorage.d.ts        # Type declarations
+    imageValidation.js      # Pure image-file metadata and size validation
+    imageValidation.d.ts   # Type declarations
   App.tsx                   # Application routes
   main.tsx                  # React entry point
 tests/
-  noteStorage.test.mjs      # Storage regression tests
+  noteStorage.test.mjs      # Note-storage regression tests
+  imageValidation.test.mjs  # Image-validation regression tests
 ```
 
 ## Roadmap
@@ -110,6 +117,7 @@ tests/
 - [x] Persist notes locally in the current browser.
 - [x] Add edit, individual delete, and clear-all controls for saved notes.
 - [x] Add automated note-storage regression tests and CI.
+- [x] Extract and test image-file validation rules.
 - [x] Configure scheduled CodeQL analysis and dependency update checks.
 - [ ] Add automated component and accessibility tests.
 - [ ] Add user-configurable phrase categories and language support.
