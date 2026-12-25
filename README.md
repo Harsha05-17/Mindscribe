@@ -1,81 +1,111 @@
 # Mindscribe
 
-Mindscribe is an early-stage assistive-communication project exploring ways to make communication more accessible for people with speech impairments.
+**An early-stage assistive communication prototype focused on user-controlled messages, quick phrases, and browser-based speech output.**
 
-> **Project status:** The current public repository is a React + TypeScript + Vite frontend scaffold. It does not currently implement a validated EEG acquisition, signal-processing, or thought-to-text pipeline. The project description below records the intended direction, not completed functionality.
+Mindscribe explores practical communication support for people who may find conventional typing difficult. The current application provides a phrase board, editable message composition, local browser speech synthesis, saved notes within the active session, and a local image preview utility.
 
-## Project direction
+> **Honest capability statement:** This repository does not currently acquire EEG signals, decode thoughts, classify emotions, or provide clinical/medical functionality. EEG-to-text was an early project concept; the current working features are the browser-based communication tools described below.
 
-The longer-term concept is to explore an accessible interface for translating intentionally captured user input into text that can support communication. Earlier project exploration included EEG-related concepts; any future EEG integration will require suitable hardware, consent-based data collection, signal-quality checks, and careful evaluation.
+## Current features
 
-## Current technology
+- **Quick phrase board:** Select phrases grouped around everyday needs, comfort, relationships, and urgent communication.
+- **Message composition:** Combine selected phrases and edit the resulting message.
+- **Speech output:** Read the composed message using the browser's built-in `SpeechSynthesis` API. Voice availability depends on the browser and operating system.
+- **Saved notes:** Save messages to the application's current session notes.
+- **Local image preview:** Preview a user-selected image in the browser. The component does not upload or interpret the image.
+- **Responsive interface:** Built with React, TypeScript, Tailwind CSS, and accessible native controls.
 
-- React 18
-- TypeScript
+## Privacy and safety
+
+- The communication board and speech output run in the browser.
+- The phrase-board component does not send messages to a server or emergency contact.
+- Browser speech synthesis may use operating-system or browser-provided voices; behaviour varies by platform.
+- The image preview uses a temporary browser object URL and does not upload the selected file.
+- Saved notes currently live in application memory and may be lost on refresh. Do not use this prototype to store sensitive or emergency-critical information.
+- Never commit real personal, biometric, EEG, or medical data.
+- Do not treat this prototype as a substitute for professional assistive technology, clinical assessment, or emergency services.
+
+## Technology
+
+- React 18 + TypeScript
 - Vite
 - Tailwind CSS
-- TensorFlow.js dependency is present in the package manifest; its use in a functioning inference pipeline is not yet documented.
+- Radix UI components
+- Framer Motion
+- Lucide icons
+- Browser Web Speech API (speech synthesis)
+
+TensorFlow.js and Supabase packages may still be present in the dependency manifest from earlier project iterations; their presence does not mean that a trained EEG model or connected cloud data service is currently implemented.
 
 ## Getting started
 
-### Prerequisites
+### Requirements
 
-- Node.js (LTS recommended)
+- Node.js 20+
 - npm
 
-### Install and run
+### Install
 
 ```bash
 git clone https://github.com/Harsha05-17/Mindscribe.git
 cd Mindscribe
-npm install
+npm ci
+```
+
+### Run locally
+
+```bash
 npm run dev
 ```
 
 Vite prints the local development URL in the terminal.
 
-### Available scripts
+### Build and lint
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Run TypeScript compilation and create a production build |
-| `npm run lint` | Run ESLint |
-| `npm run preview` | Preview the production build locally |
+```bash
+npm run build
+npm run lint
+```
 
-## Repository structure
+## Project structure
 
 ```text
 src/
-  components/   UI components
-  lib/          Shared utilities
-  stories/      UI/story examples
-  types/        TypeScript types
-  App.tsx       Application root
-  main.tsx      Frontend entry point
+  components/
+    LiveThoughtStream.tsx   # Phrase board, message composer and speech output
+    EEGImageProcessor.tsx   # Local image preview only; no EEG inference
+    EnhancedDashboard.tsx   # Main application workspace
+    SavedNotes.tsx          # Session note management
+    ui/                     # Shared UI components
+  lib/                      # Shared utilities and integrations
+  App.tsx                   # Application routes
+  main.tsx                  # React entry point
 ```
-
-## Development principles
-
-- Do not present simulated input as real EEG data.
-- Do not claim clinical accuracy or medical effectiveness without appropriate validation.
-- Do not commit personal, biometric, EEG, or other sensitive user data.
-- Keep secrets in environment variables and out of version control.
-- Document new features, limitations, and reproducible test steps.
 
 ## Roadmap
 
-- [ ] Audit and document the existing UI flows.
-- [ ] Define an explicit input/data contract before connecting any hardware.
-- [ ] Add consent, privacy, and data-retention requirements.
-- [ ] Build a clearly labelled synthetic-data demonstration.
-- [ ] Add automated checks and tests for implemented behaviour.
-- [ ] Evaluate any future model with documented datasets and metrics.
+- [x] Replace simulated neural output with a user-controlled phrase board.
+- [x] Add browser-based speech output for composed messages.
+- [x] Make image-preview limitations explicit and remove simulated EEG predictions.
+- [ ] Add automated component and accessibility tests.
+- [ ] Persist notes locally with explicit export, delete, and clear-all controls.
+- [ ] Add user-configurable phrase categories and language support.
+- [ ] Conduct keyboard and screen-reader usability testing with assistive-technology users.
+- [ ] Define data governance and consent requirements before any hardware or biometric integration.
+- [ ] Evaluate future EEG research separately using documented datasets, validated methods, and transparent metrics.
 
-## Contributions
+## Development principles
 
-Focused issues and pull requests are welcome. Please describe the problem, the proposed change, and how it was tested. Do not submit sensitive personal or biometric data.
+1. User agency: users review and control messages before speaking or saving.
+2. Accessibility: prioritise readable controls, keyboard operation, and clear feedback.
+3. Privacy: minimise collection and avoid transmitting sensitive content by default.
+4. Honesty: distinguish implemented functionality from research ideas and simulations.
+5. Safety: never claim medical, diagnostic, or emergency-response capability without appropriate validation.
+
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Bug reports should include reproducible steps and must not contain private or biometric data. See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
 
 ## License
 
-No open-source license has been added yet. Until a license is selected by the project rights holders, standard copyright applies and reuse is not automatically permitted.
+No open-source license has been added. Standard copyright applies, and reuse is not automatically permitted. A license should only be added after the project rights holders confirm permission to release the work under that license.
