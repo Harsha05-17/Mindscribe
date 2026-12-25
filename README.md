@@ -9,6 +9,7 @@ Mindscribe explores practical communication support for people who may find conv
 ## Project health
 
 [![Build](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CodeQL](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml)
 [![Dependabot](https://img.shields.io/badge/dependencies-Dependabot%20enabled-blue)](https://github.com/Harsha05-17/Mindscribe/network/updates)
 
