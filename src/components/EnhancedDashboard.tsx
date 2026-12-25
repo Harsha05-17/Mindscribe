@@ -8,29 +8,16 @@ import SavedNotes from "./SavedNotes";
 import SettingsPanel from "./SettingsPanel";
 import EEGImageProcessor from "./EEGImageProcessor";
 import { Note } from "./Dashboard";
+import { parseStoredNotes, serializeNotes } from "../lib/noteStorage";
 import { MessageCircle, Image as ImageIcon, BookText, Settings } from "lucide-react";
 
 const STORAGE_KEY = "mindscribe_notes_v1";
 
 const loadNotes = (): Note[] => {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return [];
-    const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed
-      .filter(
-        (note): note is { id: string; content: string; createdAt: string } =>
-          note !== null &&
-          typeof note === "object" &&
-          typeof note.id === "string" &&
-          typeof note.content === "string" &&
-          typeof note.createdAt === "string",
-      )
-      .map((note) => ({ ...note, createdAt: new Date(note.createdAt) }))
-      .filter((note) => !Number.isNaN(note.createdAt.getTime()));
+    return parseStoredNotes(localStorage.getItem(STORAGE_KEY));
   } catch {
+    // Storage may be unavailable in restricted browser contexts.
     return [];
   }
 };
@@ -40,7 +27,7 @@ const EnhancedDashboard = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      localStorage.setItem(STORAGE_KEY, serializeNotes(notes));
     } catch {
       // The application remains usable for the current session if storage is unavailable.
     }
