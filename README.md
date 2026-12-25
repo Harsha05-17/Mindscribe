@@ -2,7 +2,7 @@
 
 **An early-stage assistive communication prototype focused on user-controlled messages, quick phrases, and browser-based speech output.**
 
-Mindscribe explores practical communication support for people who may find conventional typing difficult. The current application provides a phrase board, editable message composition, local browser speech synthesis, saved notes within the active session, and a local image preview utility.
+Mindscribe explores practical communication support for people who may find conventional typing difficult. The current application provides a phrase board, editable message composition, local browser speech synthesis, locally persisted notes, and a local image preview utility.
 
 > **Honest capability statement:** This repository does not currently acquire EEG signals, decode thoughts, classify emotions, or provide clinical/medical functionality. EEG-to-text was an early project concept; the current working features are the browser-based communication tools described below.
 
@@ -11,7 +11,7 @@ Mindscribe explores practical communication support for people who may find conv
 - **Quick phrase board:** Select phrases grouped around everyday needs, comfort, relationships, and urgent communication.
 - **Message composition:** Combine selected phrases and edit the resulting message.
 - **Speech output:** Read the composed message using the browser's built-in `SpeechSynthesis` API. Voice availability depends on the browser and operating system.
-- **Saved notes:** Save messages to the application's current session notes.
+- **Saved notes:** Save messages in browser `localStorage` on the current device.
 - **Local image preview:** Preview a user-selected image in the browser. The component does not upload or interpret the image.
 - **Responsive interface:** Built with React, TypeScript, Tailwind CSS, and accessible native controls.
 
@@ -21,7 +21,7 @@ Mindscribe explores practical communication support for people who may find conv
 - The phrase-board component does not send messages to a server or emergency contact.
 - Browser speech synthesis may use operating-system or browser-provided voices; behaviour varies by platform.
 - The image preview uses a temporary browser object URL and does not upload the selected file.
-- Saved notes are stored in this browser's localStorage on the current device. They are not encrypted or synchronised; anyone with access to the browser profile may be able to read them. Avoid sensitive, medical, or emergency-critical information. Clear browser site data to remove locally stored notes.
+- Saved notes are stored in this browser's `localStorage` on the current device. They are not encrypted or synchronised; anyone with access to the browser profile may be able to read them. Avoid sensitive, medical, or emergency-critical information. Clear browser site data to remove locally stored notes.
 - Never commit real personal, biometric, EEG, or medical data.
 - Do not treat this prototype as a substitute for professional assistive technology, clinical assessment, or emergency services.
 
@@ -75,7 +75,7 @@ src/
     LiveThoughtStream.tsx   # Phrase board, message composer and speech output
     EEGImageProcessor.tsx   # Local image preview only; no EEG inference
     EnhancedDashboard.tsx   # Main application workspace
-    SavedNotes.tsx          # Session note management
+    SavedNotes.tsx          # Saved message management
     ui/                     # Shared UI components
   lib/                      # Shared utilities and integrations
   App.tsx                   # Application routes
@@ -87,8 +87,9 @@ src/
 - [x] Replace simulated neural output with a user-controlled phrase board.
 - [x] Add browser-based speech output for composed messages.
 - [x] Make image-preview limitations explicit and remove simulated EEG predictions.
+- [x] Persist notes locally in the current browser.
+- [ ] Add explicit export, delete, and clear-all controls for saved notes.
 - [ ] Add automated component and accessibility tests.
-- [ ] Persist notes locally with explicit export, delete, and clear-all controls.
 - [ ] Add user-configurable phrase categories and language support.
 - [ ] Conduct keyboard and screen-reader usability testing with assistive-technology users.
 - [ ] Define data governance and consent requirements before any hardware or biometric integration.
@@ -96,11 +97,11 @@ src/
 
 ## Development principles
 
-1. User agency: users review and control messages before speaking or saving.
-2. Accessibility: prioritise readable controls, keyboard operation, and clear feedback.
-3. Privacy: minimise collection and avoid transmitting sensitive content by default.
-4. Honesty: distinguish implemented functionality from research ideas and simulations.
-5. Safety: never claim medical, diagnostic, or emergency-response capability without appropriate validation.
+1. **User agency:** users review and control messages before speaking or saving.
+2. **Accessibility:** prioritise readable controls, keyboard operation, and clear feedback.
+3. **Privacy:** minimise collection and avoid transmitting sensitive content by default.
+4. **Honesty:** distinguish implemented functionality from research ideas and simulations.
+5. **Safety:** never claim medical, diagnostic, or emergency-response capability without appropriate validation.
 
 ## Contributing
 
