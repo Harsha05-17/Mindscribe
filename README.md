@@ -21,7 +21,7 @@ Mindscribe explores practical communication support for people who may find conv
 - The phrase-board component does not send messages to a server or emergency contact.
 - Browser speech synthesis may use operating-system or browser-provided voices; behaviour varies by platform.
 - The image preview uses a temporary browser object URL and does not upload the selected file.
-- Saved notes currently live in application memory and may be lost on refresh. Do not use this prototype to store sensitive or emergency-critical information.
+- Saved notes are stored in this browser's localStorage on the current device. They are not encrypted or synchronised; anyone with access to the browser profile may be able to read them. Avoid sensitive, medical, or emergency-critical information. Clear browser site data to remove locally stored notes.
 - Never commit real personal, biometric, EEG, or medical data.
 - Do not treat this prototype as a substitute for professional assistive technology, clinical assessment, or emergency services.
 
