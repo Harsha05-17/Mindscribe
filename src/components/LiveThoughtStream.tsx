@@ -2,10 +2,13 @@ import React, { useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { MessageCircle, Volume2, Save, Trash2, ShieldCheck } from "lucide-react";
+import { DEFAULT_SPEECH_PREFERENCES } from "../lib/speechPreferences";
+import type { SpeechPreferences } from "../lib/speechPreferences";
 
 interface LiveThoughtStreamProps {
   onSave?: (text: string) => void;
   initialText?: string;
+  speechPreferences?: SpeechPreferences;
 }
 
 const phraseGroups = [
@@ -30,6 +33,7 @@ const phraseGroups = [
 const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
   onSave = () => {},
   initialText = "",
+  speechPreferences = DEFAULT_SPEECH_PREFERENCES,
 }) => {
   const [draft, setDraft] = useState(initialText);
   const [status, setStatus] = useState("");
@@ -50,7 +54,8 @@ const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(draft.trim());
-    utterance.rate = 0.9;
+    utterance.rate = speechPreferences.rate;
+    utterance.pitch = speechPreferences.pitch;
     utterance.onstart = () => setStatus("Speaking message on this device.");
     utterance.onend = () => setStatus("Speech finished.");
     utterance.onerror = () => setStatus("Speech could not be played.");
@@ -95,12 +100,7 @@ const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
               <h3 className="text-sm font-semibold text-slate-200 mb-2">{group.title}</h3>
               <div className="flex flex-wrap gap-2">
                 {group.phrases.map((phrase) => (
-                  <button
-                    key={phrase}
-                    type="button"
-                    onClick={() => addPhrase(phrase)}
-                    className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 hover:border-purple-400 hover:bg-purple-950/50 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                  >
+                  <button key={phrase} type="button" onClick={() => addPhrase(phrase)} className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 hover:border-purple-400 hover:bg-purple-950/50 focus:outline-none focus:ring-2 focus:ring-purple-400">
                     {phrase}
                   </button>
                 ))}
@@ -111,28 +111,14 @@ const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
 
         <section className="space-y-2">
           <label htmlFor="mindscribe-message" className="block text-sm font-semibold text-slate-200">Your message</label>
-          <textarea
-            id="mindscribe-message"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            rows={5}
-            maxLength={2000}
-            placeholder="Choose quick phrases above or type a message here…"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 p-4 text-base leading-relaxed text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
+          <textarea id="mindscribe-message" value={draft} onChange={(event) => setDraft(event.target.value)} rows={5} maxLength={2000} placeholder="Choose quick phrases above or type a message here…" className="w-full rounded-lg border border-slate-700 bg-slate-950 p-4 text-base leading-relaxed text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-400" />
           <div className="flex justify-between text-xs text-slate-400"><span>Review your message before sharing it.</span><span>{draft.length}/2000</span></div>
         </section>
 
         <div className="flex flex-wrap gap-3">
-          <Button onClick={speak} disabled={!draft.trim()} className="bg-purple-600 hover:bg-purple-700">
-            <Volume2 className="h-4 w-4 mr-2" /> Speak message
-          </Button>
-          <Button onClick={save} disabled={!draft.trim()} variant="outline" className="border-slate-600 text-slate-100">
-            <Save className="h-4 w-4 mr-2" /> Save to notes
-          </Button>
-          <Button onClick={clear} variant="ghost" className="text-slate-300">
-            <Trash2 className="h-4 w-4 mr-2" /> Clear
-          </Button>
+          <Button onClick={speak} disabled={!draft.trim()} className="bg-purple-600 hover:bg-purple-700"><Volume2 className="h-4 w-4 mr-2" /> Speak message</Button>
+          <Button onClick={save} disabled={!draft.trim()} variant="outline" className="border-slate-600 text-slate-100"><Save className="h-4 w-4 mr-2" /> Save to notes</Button>
+          <Button onClick={clear} variant="ghost" className="text-slate-300"><Trash2 className="h-4 w-4 mr-2" /> Clear</Button>
         </div>
         <p role="status" aria-live="polite" className="min-h-5 text-sm text-purple-200">{status}</p>
         <p className="text-xs text-slate-500">This is an assistive communication prototype, not an EEG decoder or medical device. Speech availability and voice quality depend on the browser and operating system.</p>
