@@ -7,7 +7,7 @@ import LiveThoughtStream from "./LiveThoughtStream";
 import SavedNotes from "./SavedNotes";
 import SettingsPanel from "./SettingsPanel";
 import EEGImageProcessor from "./EEGImageProcessor";
-import { Note } from "./Dashboard";
+import type { Note } from "./Dashboard";
 import { readNotesFromStorage, writeNotesToStorage } from "../lib/browserNoteStorage";
 import { readSpeechPreferences, writeSpeechPreferences } from "../lib/speechPreferences";
 import type { SpeechPreferences } from "../lib/speechPreferences";
@@ -87,7 +87,7 @@ const EnhancedDashboard = () => {
               <LiveThoughtStream onSave={handleSaveNote} speechPreferences={speechPreferences} />
             </TabsContent>
             <TabsContent value="image" className="mt-0">
-              <EEGImageProcessor onProcessed={handleSaveNote} />
+              <EEGImageProcessor />
             </TabsContent>
             <TabsContent value="saved" className="mt-0">
               <Card className="bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-xl overflow-hidden">
