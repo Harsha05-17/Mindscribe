@@ -69,6 +69,7 @@ const SavedNotes: React.FC<SavedNotesProps> = ({
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-slate-400 hover:text-purple-400 hover:bg-slate-700/50"
+                          aria-label={`Edit saved message from ${format(note.createdAt, "MMM d, yyyy h:mm a")}`}
                           onClick={() => handleEdit(note)}
                         >
                           <Edit className="h-4 w-4" />
@@ -77,6 +78,7 @@ const SavedNotes: React.FC<SavedNotesProps> = ({
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-slate-400 hover:text-red-400 hover:bg-slate-700/50"
+                          aria-label={`Delete saved message from ${format(note.createdAt, "MMM d, yyyy h:mm a")}`}
                           onClick={() => onDelete(note.id)}
                         >
                           <Trash2 className="h-4 w-4" />
