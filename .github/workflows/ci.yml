@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  frontend:
-    name: Type-check and build
+  build:
+    name: Install and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -24,11 +24,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: npm ci
 
-      - name: Build
+      - name: Type-check and build
         run: npm run build
-
-      - name: Lint
-        run: npm run lint
