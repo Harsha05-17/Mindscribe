@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { MessageCircle, Volume2, Save, Trash2, Mic, ShieldCheck } from "lucide-react";
+import { MessageCircle, Volume2, Save, Trash2, ShieldCheck } from "lucide-react";
 
 interface LiveThoughtStreamProps {
   onSave?: (text: string) => void;
@@ -64,7 +64,7 @@ const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
       return;
     }
     onSave(message);
-    setStatus("Message saved to your notes on this session.");
+    setStatus("Message saved to notes in this browser.");
   };
 
   const clear = () => {
