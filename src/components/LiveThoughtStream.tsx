@@ -1,246 +1,141 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import NeonLoadingIndicator from "./NeonLoadingIndicator";
-import { Brain, Pause, Play, Save, Trash2 } from "lucide-react";
-import TextToSpeech from "./TextToSpeech";
+import { MessageCircle, Volume2, Save, Trash2, Mic, ShieldCheck } from "lucide-react";
 
 interface LiveThoughtStreamProps {
   onSave?: (text: string) => void;
   initialText?: string;
 }
 
+const phraseGroups = [
+  {
+    title: "Everyday needs",
+    phrases: ["I need water, please.", "I am hungry.", "I am thirsty.", "I need to use the restroom.", "I feel too hot.", "I feel too cold.", "I need to rest."],
+  },
+  {
+    title: "Comfort and health",
+    phrases: ["I am uncomfortable.", "I am in pain.", "I feel unwell.", "Please help me change position.", "Please turn down the noise.", "I need a quiet space."],
+  },
+  {
+    title: "People and feelings",
+    phrases: ["I would like some company.", "Please give me a little time.", "I feel happy.", "I feel worried.", "I want to talk to someone.", "Thank you for helping me."],
+  },
+  {
+    title: "Urgent messages",
+    phrases: ["I need help now.", "Please contact my caregiver.", "This is an emergency.", "Please stay with me."],
+  },
+];
+
 const LiveThoughtStream: React.FC<LiveThoughtStreamProps> = ({
   onSave = () => {},
   initialText = "",
 }) => {
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [generatedText, setGeneratedText] = useState(initialText);
-  const [showTextToSpeech, setShowTextToSpeech] = useState(false);
+  const [draft, setDraft] = useState(initialText);
+  const [status, setStatus] = useState("");
 
-  // Simulated AI text generation with more advanced thought patterns
-  const simulateTextGeneration = () => {
-    const thoughts = [
-      "Neural interface activated. Beginning thought capture sequence.",
-      "Analyzing brainwave patterns. Alpha waves detected at 8-12 Hz frequency range.",
-      "Detecting increased activity in prefrontal cortex, suggesting analytical thinking.",
-      "Converting neural signals to semantic representations through deep learning model.",
-      "Thought patterns indicate complex problem-solving activity with creative undertones.",
-      "Emotional valence analysis suggests positive sentiment with moderate intensity.",
-      "Spatial-temporal processing regions show activation, indicating visualization.",
-      "Language centers engaged. Converting abstract concepts to linguistic structures.",
-      "Memory retrieval patterns detected, correlating with episodic and semantic recall.",
-      "Thought stream stabilizing. Continuous monitoring of neural activity in progress.",
-    ];
+  const addPhrase = (phrase: string) => {
+    setDraft((current) => current.trim() ? `${current.trim()} ${phrase}` : phrase);
+    setStatus("Phrase added to your message.");
+  };
 
-    let currentIndex = 0;
-    setIsProcessing(true);
-    setIsPaused(false);
-
-    if (initialText) {
-      setGeneratedText(initialText);
-    } else {
-      setGeneratedText("");
+  const speak = () => {
+    if (!draft.trim()) {
+      setStatus("Write or select a message first.");
+      return;
     }
-
-    const interval = setInterval(() => {
-      if (isPaused) return;
-
-      if (currentIndex < thoughts.length) {
-        setGeneratedText((prev) => {
-          const words = thoughts[currentIndex].split(" ");
-          const nextWordIndex =
-            prev.split(" ").length - initialText.split(" ").length;
-
-          if (nextWordIndex >= words.length) {
-            currentIndex++;
-            return (
-              prev + "\n\n" + (currentIndex < thoughts.length ? words[0] : "")
-            );
-          } else {
-            return (
-              prev +
-              (prev.length > 0 && nextWordIndex === 0 ? " " : "") +
-              words[nextWordIndex]
-            );
-          }
-        });
-      } else {
-        clearInterval(interval);
-        setIsProcessing(false);
-      }
-    }, 200);
-
-    return () => clearInterval(interval);
+    if (!("speechSynthesis" in window)) {
+      setStatus("Speech output is not supported by this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(draft.trim());
+    utterance.rate = 0.9;
+    utterance.onstart = () => setStatus("Speaking message on this device.");
+    utterance.onend = () => setStatus("Speech finished.");
+    utterance.onerror = () => setStatus("Speech could not be played.");
+    window.speechSynthesis.speak(utterance);
   };
 
-  const handleStartWriting = () => {
-    simulateTextGeneration();
+  const save = () => {
+    const message = draft.trim();
+    if (!message) {
+      setStatus("Add a message before saving.");
+      return;
+    }
+    onSave(message);
+    setStatus("Message saved to your notes on this session.");
   };
 
-  const handlePauseResume = () => {
-    setIsPaused(!isPaused);
-  };
-
-  const handleStopWriting = () => {
-    setIsProcessing(false);
-    setIsPaused(false);
-  };
-
-  const handleSave = () => {
-    onSave(generatedText);
-    setShowTextToSpeech(true);
-  };
-
-  const handleDiscard = () => {
-    setGeneratedText("");
-    setIsProcessing(false);
-    setIsPaused(false);
-    setShowTextToSpeech(false);
-  };
-
-  // Neural activity visualization
-  const NeuralActivityVisualization = () => {
-    return (
-      <div className="absolute top-4 right-4 flex space-x-1">
-        {[...Array(5)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="w-1 h-8 bg-purple-500 rounded-full"
-            animate={{
-              height: [8, 16, 24, 16, 8],
-              opacity: [0.3, 0.8, 1, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              delay: i * 0.2,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-    );
+  const clear = () => {
+    window.speechSynthesis?.cancel();
+    setDraft("");
+    setStatus("Message cleared.");
   };
 
   return (
-    <Card className="w-full max-w-4xl mx-auto bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-xl overflow-hidden shadow-[0_0_15px_rgba(149,76,233,0.25)]">
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-bold text-white flex items-center">
-            <Brain className="w-5 h-5 text-purple-400 mr-2" />
-            Live Thought Stream
-          </h3>
-          <div className="flex space-x-2">
-            {isProcessing ? (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-purple-500/50 text-purple-400 hover:bg-purple-950 hover:text-purple-300 shadow-[0_0_10px_rgba(149,76,233,0.25)]"
-                  onClick={handlePauseResume}
-                >
-                  {isPaused ? (
-                    <>
-                      <Play className="h-4 w-4 mr-2" /> Resume
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-4 w-4 mr-2" /> Pause
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="bg-red-600 hover:bg-red-700 text-white shadow-[0_0_10px_rgba(239,68,68,0.5)]"
-                  onClick={handleStopWriting}
-                >
-                  Stop Writing
-                </Button>
-              </>
-            ) : generatedText ? (
-              <>
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="bg-purple-600 hover:bg-purple-700 text-white shadow-[0_0_10px_rgba(149,76,233,0.5)]"
-                  onClick={handleSave}
-                >
-                  <Save className="h-4 w-4 mr-2" /> Save Thought
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-slate-400 hover:text-slate-300 hover:bg-slate-800"
-                  onClick={handleDiscard}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" /> Discard
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="default"
-                size="sm"
-                className="bg-purple-600 hover:bg-purple-700 text-white shadow-[0_0_10px_rgba(149,76,233,0.5)]"
-                onClick={handleStartWriting}
-              >
-                <Brain className="h-4 w-4 mr-2" /> Start Thought Capture
-              </Button>
-            )}
+    <Card className="w-full max-w-5xl mx-auto bg-slate-900/80 border border-purple-500/30 rounded-xl overflow-hidden">
+      <div className="p-5 md:p-7 space-y-6">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl bg-purple-500/15 p-3"><MessageCircle className="h-6 w-6 text-purple-300" /></div>
+          <div>
+            <h2 className="text-xl font-bold text-white">Communication board</h2>
+            <p className="text-sm text-slate-400 mt-1">Build a message using quick phrases or type your own words. You stay in control of every message.</p>
           </div>
         </div>
 
-        <div className="relative min-h-[300px] bg-slate-950/50 rounded-lg border border-slate-700/50 p-4">
-          {isProcessing && <NeuralActivityVisualization />}
-          {isProcessing && !isPaused && (
-            <div className="absolute top-4 left-4">
-              <NeonLoadingIndicator />
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3 flex gap-2 text-sm text-emerald-100">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-300" />
+          <span>Privacy-first demo: your draft is processed in this browser. Speech uses your browser's built-in speech engine. No message is sent to a server or emergency contact.</span>
+        </div>
+
+        <section aria-label="Quick phrase categories" className="space-y-4">
+          {phraseGroups.map((group) => (
+            <div key={group.title}>
+              <h3 className="text-sm font-semibold text-slate-200 mb-2">{group.title}</h3>
+              <div className="flex flex-wrap gap-2">
+                {group.phrases.map((phrase) => (
+                  <button
+                    key={phrase}
+                    type="button"
+                    onClick={() => addPhrase(phrase)}
+                    className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 hover:border-purple-400 hover:bg-purple-950/50 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  >
+                    {phrase}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
+          ))}
+        </section>
 
-          <div className="text-slate-300 whitespace-pre-wrap pt-12">
-            <AnimatePresence mode="popLayout">
-              {generatedText.split(" ").map((word, index) => (
-                <motion.span
-                  key={`${word}-${index}`}
-                  initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{
-                    duration: 0.3,
-                    delay: Math.min(index * 0.05, 2),
-                  }}
-                  className="inline-block mr-1"
-                >
-                  {word}{" "}
-                </motion.span>
-              ))}
-              {isProcessing && !isPaused && (
-                <motion.span
-                  animate={{ opacity: [0, 1, 0] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                  className="inline-block w-2 h-4 bg-purple-500 ml-1"
-                />
-              )}
-            </AnimatePresence>
-          </div>
+        <section className="space-y-2">
+          <label htmlFor="mindscribe-message" className="block text-sm font-semibold text-slate-200">Your message</label>
+          <textarea
+            id="mindscribe-message"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            rows={5}
+            maxLength={2000}
+            placeholder="Choose quick phrases above or type a message here…"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 p-4 text-base leading-relaxed text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+          />
+          <div className="flex justify-between text-xs text-slate-400"><span>Review your message before sharing it.</span><span>{draft.length}/2000</span></div>
+        </section>
+
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={speak} disabled={!draft.trim()} className="bg-purple-600 hover:bg-purple-700">
+            <Volume2 className="h-4 w-4 mr-2" /> Speak message
+          </Button>
+          <Button onClick={save} disabled={!draft.trim()} variant="outline" className="border-slate-600 text-slate-100">
+            <Save className="h-4 w-4 mr-2" /> Save to notes
+          </Button>
+          <Button onClick={clear} variant="ghost" className="text-slate-300">
+            <Trash2 className="h-4 w-4 mr-2" /> Clear
+          </Button>
         </div>
-
-        <AnimatePresence>
-          {showTextToSpeech && generatedText && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="mt-4 overflow-hidden"
-            >
-              <TextToSpeech text={generatedText} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <p role="status" aria-live="polite" className="min-h-5 text-sm text-purple-200">{status}</p>
+        <p className="text-xs text-slate-500">This is an assistive communication prototype, not an EEG decoder or medical device. Speech availability and voice quality depend on the browser and operating system.</p>
       </div>
     </Card>
   );
