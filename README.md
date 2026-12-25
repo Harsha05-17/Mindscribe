@@ -6,12 +6,18 @@ Mindscribe explores practical communication support for people who may find conv
 
 > **Honest capability statement:** This repository does not currently acquire EEG signals, decode thoughts, classify emotions, or provide clinical/medical functionality. EEG-to-text was an early project concept; the current working features are the browser-based communication tools described below.
 
+## Project health
+
+[![Build](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml/badge.svg)](https://github.com/Harsha05-17/Mindscribe/actions/workflows/codeql.yml)
+[![Dependabot](https://img.shields.io/badge/dependencies-Dependabot%20enabled-blue)](https://github.com/Harsha05-17/Mindscribe/network/updates)
+
 ## Current features
 
 - **Quick phrase board:** Select phrases grouped around everyday needs, comfort, relationships, and urgent communication.
 - **Message composition:** Combine selected phrases and edit the resulting message.
 - **Speech output:** Read the composed message using the browser's built-in `SpeechSynthesis` API. Voice availability depends on the browser and operating system.
-- **Saved notes:** Save messages in browser `localStorage` on the current device.
+- **Saved notes:** Save messages in browser `localStorage` on the current device, edit them, delete individual notes, and clear all saved notes.
 - **Local image preview:** Preview a user-selected image in the browser. The component does not upload or interpret the image.
 - **Responsive interface:** Built with React, TypeScript, Tailwind CSS, and accessible native controls.
 
@@ -67,6 +73,12 @@ npm run build
 npm run lint
 ```
 
+## Continuous integration and security
+
+- **CI:** GitHub Actions installs the locked dependencies with `npm ci`, then runs the TypeScript check and production build on pushes and pull requests targeting `main`.
+- **CodeQL:** GitHub CodeQL analysis is configured for JavaScript/TypeScript on pushes, pull requests, and a weekly schedule. Findings should be reviewed and triaged; the presence of the workflow is not a claim that the project is vulnerability-free.
+- **Dependabot:** Weekly update checks are configured for npm dependencies and GitHub Actions.
+
 ## Project structure
 
 ```text
@@ -88,7 +100,9 @@ src/
 - [x] Add browser-based speech output for composed messages.
 - [x] Make image-preview limitations explicit and remove simulated EEG predictions.
 - [x] Persist notes locally in the current browser.
-- [ ] Add explicit export, delete, and clear-all controls for saved notes.
+- [x] Add edit, individual delete, and clear-all controls for saved notes.
+- [x] Add automated TypeScript validation and production-build CI.
+- [x] Configure scheduled CodeQL analysis and dependency update checks.
 - [ ] Add automated component and accessibility tests.
 - [ ] Add user-configurable phrase categories and language support.
 - [ ] Conduct keyboard and screen-reader usability testing with assistive-technology users.
