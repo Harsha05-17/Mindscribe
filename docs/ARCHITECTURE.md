@@ -43,10 +43,13 @@ This storage is **not encrypted, synchronised, or protected by an application ac
 
 The image-preview component:
 
-- accepts browser-supported image MIME types;
-- rejects files larger than 5 MB;
+- accepts files whose declared MIME type begins with `image/`;
+- rejects files larger than 5 MB and invalid size metadata;
+- delegates metadata and size checks to the pure `imageValidation.js` helper;
 - creates a temporary object URL for local preview;
 - revokes the object URL when the preview is cleared or the component is cleaned up.
+
+The validation helper improves consistency and testability, but browser-supplied MIME metadata is not a security guarantee. This feature is a local preview convenience, not a server-side file-upload validator.
 
 It does not decode EEG data, classify emotions, infer thoughts, upload images, or perform medical analysis. The legacy component filename is not evidence of EEG-processing functionality.
 
@@ -58,7 +61,9 @@ Before adding a networked integration, document its purpose, data sent, destinat
 
 ## Verification
 
-The Node built-in test suite currently validates the note-storage helpers:
+The Node built-in test suite currently validates two pure utility modules.
+
+**Note-storage tests** cover:
 
 - empty and missing storage;
 - malformed JSON and non-array JSON;
@@ -66,7 +71,15 @@ The Node built-in test suite currently validates the note-storage helpers:
 - valid note serialization and parsing;
 - Unicode and multiline message preservation.
 
-GitHub Actions runs `npm ci`, `npm test`, TypeScript validation, and the production build. CodeQL is configured for JavaScript/TypeScript. These checks improve regression and static-analysis coverage but do not replace browser testing, assistive-technology testing, penetration testing, or clinical validation.
+**Image-validation tests** cover:
+
+- valid image MIME metadata;
+- the exact 5 MB size boundary;
+- non-image MIME types;
+- missing or malformed metadata;
+- oversized, negative, and non-finite sizes.
+
+GitHub Actions runs `npm ci`, `npm test`, TypeScript validation, and the production build. CodeQL is configured for JavaScript/TypeScript. These checks improve regression and static-analysis coverage but do not replace component interaction tests, browser testing, assistive-technology testing, penetration testing, or clinical validation.
 
 ## Known limitations and next engineering work
 
