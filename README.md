@@ -77,6 +77,7 @@ npm run build
 
 The regression suite uses Node's built-in test runner and does not add a test-framework dependency. It covers:
 - note-storage parsing and serialization, including missing/corrupt storage, malformed records, invalid timestamps, round-tripping, Unicode, and multiline content;
+- guarded browser-storage reads and writes, including unavailable storage access, read failures, write failures, and quota errors;
 - image-file validation for MIME metadata, missing/malformed metadata, the 5 MB boundary, and invalid file sizes.
 
 These are utility-level tests. They do not yet exercise React component interactions, browser speech synthesis, file-picker behaviour, or assistive-technology compatibility.
@@ -100,12 +101,15 @@ src/
   lib/
     noteStorage.js          # Defensive note parsing and serialization
     noteStorage.d.ts        # Type declarations
+    browserNoteStorage.js   # Guarded browser-storage access
+    browserNoteStorage.d.ts # Type declarations
     imageValidation.js      # Pure image-file metadata and size validation
     imageValidation.d.ts   # Type declarations
   App.tsx                   # Application routes
   main.tsx                  # React entry point
 tests/
-  noteStorage.test.mjs      # Note-storage regression tests
+  noteStorage.test.mjs      # Note parsing and serialization tests
+  browserNoteStorage.test.mjs # Browser-storage failure-mode tests
   imageValidation.test.mjs  # Image-validation regression tests
 ```
 
