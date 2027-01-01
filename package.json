@@ -55,7 +55,7 @@
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.3.8",
     "react-hook-form": "^7.51.5",
-    "react-resizable-panels": "^2.0.19",
+    "react-resizable-panels": "^4.28.2",
     "react-router": "^6.23.1",
     "react-router-dom": "^6.23.1",
     "tailwind-merge": "^2.3.0",
